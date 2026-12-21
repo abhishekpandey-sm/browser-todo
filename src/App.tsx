@@ -9,6 +9,14 @@ type Task = {
   id: number;
   title: string;
   completed: boolean;
+  spaceId?: number | null;
+};
+
+type Space = {
+  id: number;
+  name: string;
+  icon: string;
+  color: string;
 };
 
 const displayName = "Abhishek";
@@ -96,6 +104,17 @@ function App() {
   const [countdown, setCountdown] = useState(getCountdownData);
   const pressTimer = useRef<number | null>(null);
 
+  const [spaces, setSpaces] = useState<Space[]>([]);
+  const [showSpaceModal, setShowSpaceModal] = useState(false);
+  const [spaceName, setSpaceName] = useState("");
+  const [spaceIcon, setSpaceIcon] = useState("📁");
+  const [spaceColor, setSpaceColor] = useState("#e9b77b");
+  const [selectedSpaceId, setSelectedSpaceId] = useState<number | null>(null);
+
+  const [showTaskModal, setShowTaskModal] = useState(false);
+  const [taskName, setTaskName] = useState("");
+  const [taskSpaceId, setTaskSpaceId] = useState<number | null>(null);
+
   const completed = tasks.filter((task) => task.completed).length;
   const percentage =
     tasks.length === 0 ? 0 : Math.round((completed / tasks.length) * 100);
@@ -161,19 +180,60 @@ function App() {
     );
   };
 
-  const addTask = () => {
-    const title = window.prompt("What do you need to do?");
-    if (!title?.trim()) return;
+  const openTaskModal = () => {
+    setTaskName("");
+    setTaskSpaceId(selectedSpaceId);
+    setShowTaskModal(true);
+  };
+
+  const createTask = () => {
+    if (!taskName.trim()) return;
 
     setTasks((current) => [
       ...current,
       {
         id: Date.now(),
-        title: title.trim(),
+        title: taskName.trim(),
         completed: false,
+        spaceId: taskSpaceId,
       },
     ]);
+
+    setTaskName("");
+    setShowTaskModal(false);
   };
+
+  const createSpace = () => {
+  if (!spaceName.trim()) return;
+
+  setSpaces((current) => [
+    ...current,
+    {
+      id: Date.now(),
+      name: spaceName.trim(),
+      icon: spaceIcon,
+      color: spaceColor,
+    },
+  ]);
+
+  setSpaceName("");
+  setSpaceIcon("📁");
+  setSpaceColor("#e9b77b");
+  setShowSpaceModal(false);
+};
+
+const selectedSpace = spaces.find(
+  (space) => space.id === selectedSpaceId
+);
+
+const visibleTasks =
+  selectedSpaceId === null
+    ? tasks.filter(
+        (task) => task.spaceId == null
+      )
+    : tasks.filter(
+        (task) => task.spaceId === selectedSpaceId
+      );
 
   const today = new Date();
 
@@ -279,17 +339,72 @@ function App() {
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">STAY FOCUSED</span>
-                  <h3>Today's tasks</h3>
+                  <h3>
+                    {selectedSpace ? selectedSpace.name : "Today's tasks"}
+                  </h3>
+                  {selectedSpace && (
+                    <button
+                      className="back-to-tasks"
+                      onClick={() => setSelectedSpaceId(null)}
+                    >
+                      ← Back to all tasks
+                    </button>
+                  )}
                 </div>
 
-                <button className="add-button" onClick={addTask}>
-                  <Plus size={16} />
-                  Add task
-                </button>
+                <div className="action-buttons">
+                  <button className="add-button" onClick={openTaskModal}>
+                    <Plus size={16} />
+                    Add task
+                  </button>
+
+                  <button 
+                    className="add-button add-space-button"
+                    onClick={() => setShowSpaceModal(true)} 
+                  >
+                    <Plus size={16} />
+                    Add Space
+                  </button>
+                </div>
               </div>
 
+              {selectedSpaceId === null && spaces.length > 0 && (
+                <div className="spaces-section">
+                  <div className="spaces-heading">
+                    <span className="eyebrow">YOUR SPACES</span>
+                    <span className="spaces-count">{spaces.length}</span>
+                  </div>
+
+                  <div className="spaces-grid">
+                    {spaces.map((space) => (
+                      <button
+                        className="space-card"
+                        key={space.id}
+                        onClick={() => setSelectedSpaceId(space.id)}
+                        style={{
+                          borderColor: `${space.color}45`,
+                          background: `${space.color}0D`,
+                        }}
+                      >
+                        <span
+                          className="space-card-icon"
+                          style={{ color: space.color }}
+                        >
+                          {space.icon}
+                        </span>
+
+                        <span className="space-card-name">{space.name}</span>
+                        <span className="space-task-count">
+                          {tasks.filter((task) => task.spaceId === space.id).length}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="task-list">
-                {tasks.map((task) => (
+                {visibleTasks.map((task) => (
                   <button
                     className={`task-item ${task.completed ? "completed" : ""}`}
                     key={task.id}
@@ -302,8 +417,12 @@ function App() {
                   </button>
                 ))}
 
-                {tasks.length === 0 && (
-                  <p className="empty-tasks">Nothing here yet. Add a task.</p>
+                {visibleTasks.length === 0 && (
+                  <p className="empty-tasks">
+                    {selectedSpace
+                      ? "No tasks in this Space yet. Add your first task."
+                      : "Nothing here yet. Add a task."}
+                  </p>
                 )}
               </div>
             </div>
@@ -347,6 +466,163 @@ function App() {
               </div>
             </div>
           </section>
+
+          {showTaskModal && (
+            <div
+              className="modal-overlay"
+              onClick={() => setShowTaskModal(false)}
+            >
+              <div
+                className="space-modal"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="modal-heading">
+                  <div>
+                    <span className="eyebrow">GET THINGS DONE</span>
+                    <h2>Create a task</h2>
+                  </div>
+
+                  <button
+                    className="modal-close"
+                    onClick={() => setShowTaskModal(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <label className="modal-label">TASK NAME</label>
+
+                <input
+                  className="space-input"
+                  placeholder="What needs to be done?"
+                  value={taskName}
+                  onChange={(event) => setTaskName(event.target.value)}
+                  autoFocus
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") createTask();
+                  }}
+                />
+
+                <label className="modal-label">ADD TO SPACE</label>
+
+                <select
+                  className="space-input"
+                  value={taskSpaceId ?? ""}
+                  onChange={(event) =>
+                    setTaskSpaceId(
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                >
+                  <option value="">No Space — Standalone task</option>
+
+                  {spaces.map((space) => (
+                    <option key={space.id} value={space.id}>
+                      {space.icon} {space.name}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="modal-actions">
+                  <button
+                    className="modal-cancel"
+                    onClick={() => setShowTaskModal(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    className="modal-create"
+                    onClick={createTask}
+                    disabled={!taskName.trim()}
+                  >
+                    Create task
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {showSpaceModal && (
+            <div
+              className="modal-overlay"
+              onClick={() => setShowSpaceModal(false)}
+            >
+              <div
+                className="space-modal"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="modal-heading">
+                  <div>
+                    <span className="eyebrow">ORGANIZE YOUR WORK</span>
+                    <h2>Create a Space</h2>
+                  </div>
+
+                  <button
+                    className="modal-close"
+                    onClick={() => setShowSpaceModal(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <label className="modal-label">SPACE NAME</label>
+                <input
+                  className="space-input"
+                  placeholder="e.g. Personal, Calorie Lens..."
+                  value={spaceName}
+                  onChange={(event) => setSpaceName(event.target.value)}
+                  autoFocus
+                />
+
+                <label className="modal-label">CHOOSE ICON</label>
+                <div className="space-options">
+                  {["📁", "💻", "🎓", "🎯", "💡", "❤️"].map((icon) => (
+                    <button
+                      key={icon}
+                      className={`space-option ${spaceIcon === icon ? "selected" : ""}`}
+                      onClick={() => setSpaceIcon(icon)}
+                    >
+                      {icon}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="modal-label">ACCENT COLOR</label>
+                <div className="space-colors">
+                  {["#e9b77b", "#a5b4fc", "#86cdb0", "#f28b82", "#c4a1ff"].map(
+                    (color) => (
+                      <button
+                        key={color}
+                        className={`space-color ${spaceColor === color ? "selected" : ""}`}
+                        style={{ background: color }}
+                        onClick={() => setSpaceColor(color)}
+                        aria-label={`Choose ${color}`}
+                      />
+                    )
+                  )}
+                </div>
+
+                <div className="modal-actions">
+                  <button
+                    className="modal-cancel"
+                    onClick={() => setShowSpaceModal(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    className="modal-create"
+                    onClick={createSpace}
+                    disabled={!spaceName.trim()}
+                  >
+                    Create Space
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </main>
