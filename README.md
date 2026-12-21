@@ -1,0 +1,1 @@
+✨ Browser Todo — A simple yet elegant way to organize your day, track tasks, and stay productive, right from your browser.
