@@ -676,6 +676,138 @@
   color: #d0d7ff;
 }
 
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.task-item.task-running {
+  border-color: rgba(216, 173, 117, 0.4);
+  background: rgba(216, 173, 117, 0.06);
+}
+
+.task-title {
+  flex: 1;
+  text-align: left;
+}
+
+.task-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.task-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ddd;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.task-control-button:hover {
+  background: rgba(216, 173, 117, 0.2);
+  color: #D8AD75;
+}
+
+.task-complete-button:hover {
+  background: rgba(80, 180, 120, 0.2);
+  color: #75c995;
+}
+
+.active-focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(216, 173, 117, 0.25);
+  border-radius: 14px;
+  background: rgba(216, 173, 117, 0.055);
+}
+
+.active-focus-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  color: #D8AD75;
+}
+
+.focus-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D8AD75;
+  animation: focusPulse 1.5s infinite;
+}
+
+@keyframes focusPulse {
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 0 10px rgba(216, 173, 117, 0.6);
+  }
+}
+
+.active-focus-info h4 {
+  margin: 10px 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.active-focus-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.active-focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.active-focus-time {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: #D8AD75;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .active-focus {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .active-focus-time {
+    font-size: 17px;
+  }
+}
+
 @media (max-width: 520px) {
   .spaces-grid {
     grid-template-columns: 1fr;

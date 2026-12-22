@@ -64,7 +64,7 @@ const lastVisit = Number(
     setToast(message);
     setToastType(type);
 
-    if (toastTimer.current) {
+    if (toastTimer.current !== null ) {
       window.clearTimeout(toastTimer.current);
     }
 
@@ -74,7 +74,15 @@ const lastVisit = Number(
   };
 
 
-  const { tasks, toggleTask, createTask } = useTasks();
+  const {
+    tasks,
+    toggleTask,
+    createTask,
+    startTask,
+    pauseTask,
+    completeTask,
+  } = useTasks();
+
   const { spaces, createSpace } = useSpaces();
 
   const selectedSpace = spaces.find(
@@ -97,7 +105,7 @@ const lastVisit = Number(
     getProgress(progressTasks);
 
   useEffect(() => {
-    if (!shouldShowWelcome) return;
+    if ( stage !== "greeting" ) return;
 
     const timer = window.setTimeout(
       () => setStage("quote"),
@@ -265,6 +273,9 @@ const lastVisit = Number(
               selectedSpace={selectedSpace}
               onToggleTask={toggleTask}
               onSelectSpace={setSelectedSpaceId}
+              onStartTask={startTask}
+              onPauseTask={pauseTask}
+              onCompleteTask={completeTask}
               onBack={() => setSelectedSpaceId(null)}
               onAddTask={openTaskModal}
               onAddSpace={() => setShowSpaceModal(true)}
