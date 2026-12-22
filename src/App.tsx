@@ -26,10 +26,24 @@ const displayName = "Abhishek";
 
 const GREETING_DURATION = 2600;
 const QUOTE_DURATION = 4000;
-const LONG_PRESS_DURATION = 400;
+const RETURN_INTERVAL = 4 * 60 * 60 * 1000;
 
 function App() {
-  const [stage, setStage] = useState<Stage>("greeting");
+
+const spaceTimer = useRef<number | null>(null);
+const spaceHeld = useRef(false);
+
+
+const lastVisit = Number(
+  sessionStorage.getItem("browser-todo-last-visit") || 0
+);
+
+  const shouldShowWelcome =
+    !lastVisit || Date.now() - lastVisit >= RETURN_INTERVAL;
+
+  const [stage, setStage] = useState<Stage>(
+    shouldShowWelcome ? "greeting" : "dashboard"
+  );
   const [countdown, setCountdown] = useState(getCountdownData);
 
   const [selectedSpaceId, setSelectedSpaceId] =
@@ -44,6 +58,8 @@ function App() {
 
   const toastTimer = useRef<number | null>(null);
 
+  const [isSpaceHolding, setIsSpaceHolding] = useState(false);
+
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast(message);
     setToastType(type);
@@ -57,7 +73,6 @@ function App() {
     }, 2800);
   };
 
-  const pressTimer = useRef<number | null>(null);
 
   const { tasks, toggleTask, createTask } = useTasks();
   const { spaces, createSpace } = useSpaces();
@@ -82,13 +97,66 @@ function App() {
     getProgress(progressTasks);
 
   useEffect(() => {
+    if (!shouldShowWelcome) return;
+
     const timer = window.setTimeout(
       () => setStage("quote"),
       GREETING_DURATION
     );
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [stage]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || stage !== "quote") return;
+
+      if (
+        event.target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (spaceHeld.current) return;
+
+      spaceHeld.current = true;
+      setIsSpaceHolding(true);
+
+      spaceTimer.current = window.setTimeout(() => {
+        setIsSpaceHolding(false);
+        setStage("dashboard");
+        spaceHeld.current = false;
+        spaceTimer.current = null;
+      }, 750);
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.code !== "Space") return;
+
+      if (spaceTimer.current !== null) {
+        window.clearTimeout(spaceTimer.current);
+        spaceTimer.current = null;
+      }
+
+      spaceHeld.current = false;
+      setIsSpaceHolding(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+
+      if (spaceTimer.current !== null) {
+        window.clearTimeout(spaceTimer.current);
+      }
+    };
+  }, [stage]);
 
   // Quote screen timer
   useEffect(() => {
@@ -111,37 +179,15 @@ function App() {
     return () => window.clearInterval(interval);
   }, []);
 
-  // Clean up long-press timer
+
   useEffect(() => {
     return () => {
-      if (pressTimer.current !== null) {
-        window.clearTimeout(pressTimer.current);
+      if (toastTimer.current !== null) {
+        window.clearTimeout(toastTimer.current);
       }
     };
   }, []);
 
-  useEffect(() => {
-  return () => {
-    if (toastTimer.current !== null) {
-      window.clearTimeout(toastTimer.current);
-    }
-  };
-}, []);
-
-  const handlePointerDown = () => {
-    if (stage !== "quote") return;
-
-    pressTimer.current = window.setTimeout(() => {
-      setStage("dashboard");
-    }, LONG_PRESS_DURATION);
-  };
-
-  const handlePointerUp = () => {
-    if (pressTimer.current !== null) {
-      window.clearTimeout(pressTimer.current);
-      pressTimer.current = null;
-    }
-  };
 
   const openTaskModal = () => {
     setShowTaskModal(true);
@@ -181,10 +227,6 @@ function App() {
   return (
     <main
       className="app"
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      onPointerCancel={handlePointerUp}
       onContextMenu={(event) => event.preventDefault()}
     >
       {stage !== "dashboard" ? (
@@ -195,7 +237,7 @@ function App() {
               name={displayName}
             />
           ) : (
-            <QuoteScreen />
+            <QuoteScreen isSpaceHolding={isSpaceHolding} />
           )}
         </section>
       ) : (
