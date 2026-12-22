@@ -6,6 +6,10 @@ export type Task = {
   title: string;
   completed: boolean;
   spaceId?: number | null;
+
+  totalTimeSpentMs: number;
+  startedAt: number | null;
+  isRunning: boolean;
 };
 
 export type Space = {

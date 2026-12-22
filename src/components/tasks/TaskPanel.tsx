@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import type { Space, Task } from "../../types";
 import SpacesList from "../spaces/SpacesList";
 import TaskItem from "./TaskItem";
+import ActiveFocus from "./ActiveFocus";
 
 type TaskPanelProps = {
   tasks: Task[];
@@ -8,6 +10,9 @@ type TaskPanelProps = {
   spaces: Space[];
   selectedSpace: Space | undefined;
   onToggleTask: (id: number) => void;
+  onStartTask: (id: number) => void;
+  onPauseTask: (id: number) => void;
+  onCompleteTask: (id: number) => void;
   onSelectSpace: (id: number) => void;
   onBack: () => void;
   onAddTask: () => void;
@@ -20,11 +25,26 @@ export default function TaskPanel({
   spaces,
   selectedSpace,
   onToggleTask,
+  onStartTask,
+  onPauseTask,
+  onCompleteTask,
   onSelectSpace,
   onBack,
   onAddTask,
   onAddSpace,
 }: TaskPanelProps) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const activeTask = tasks.find((task) => task.isRunning);
+
   return (
     <div className="tasks-panel">
       <div className="section-heading">
@@ -32,16 +52,11 @@ export default function TaskPanel({
           <span className="eyebrow">STAY FOCUSED</span>
 
           <h3>
-            {selectedSpace
-              ? selectedSpace.name
-              : "Today's tasks"}
+            {selectedSpace ? selectedSpace.name : "Today's tasks"}
           </h3>
 
           {selectedSpace && (
-            <button
-              className="back-to-tasks"
-              onClick={onBack}
-            >
+            <button className="back-to-tasks" onClick={onBack}>
               ← Back to all tasks
             </button>
           )}
@@ -71,12 +86,24 @@ export default function TaskPanel({
         />
       )}
 
+      {activeTask && (
+        <ActiveFocus
+            task={activeTask}
+            now={now}
+            onPause={onPauseTask}
+        />
+      )}
+
       <div className="task-list">
         {visibleTasks.map((task) => (
           <TaskItem
             key={task.id}
             task={task}
+            now={now}
             onToggle={onToggleTask}
+            onStart={onStartTask}
+            onPause={onPauseTask}
+            onComplete={onCompleteTask}
           />
         ))}
 
