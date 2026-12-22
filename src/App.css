@@ -730,30 +730,7 @@
   margin-bottom: 13px;
 }
 
-.spaces-count {
-  color: #858c9b;
-  font-size: 0.7rem;
-}
 
-.spaces-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.space-card {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px;
-  border: 1px solid;
-  border-radius: 11px;
-  color: #e4e6eb;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.25s ease;
-}
 
 .space-card:hover {
   transform: translateY(-2px);
@@ -764,14 +741,7 @@
   font-size: 1.15rem;
 }
 
-.space-card-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.83rem;
-}
+
 
 .space-task-count {
   color: #858c9b;
@@ -1084,6 +1054,214 @@
 .skip-hint.holding::after {
   animation: holdToSkip 750ms linear forwards;
 }
+
+
+
+/* Space cards and integrated statistics dropdown */
+
+.spaces-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.space-wrapper {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.space-card-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: 13px;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.space-card-group:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.16);
+}
+
+.space-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 13px;
+  min-height: 57px;
+}
+
+.space-card-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 57px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #e4e6eb;
+  text-align: left;
+  cursor: pointer;
+}
+
+
+
+.space-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.83rem;
+}
+
+.space-card-toggle {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #aeb4c1;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.25s ease;
+}
+
+.space-card-toggle:hover {
+  background: rgba(216, 173, 117, 0.15);
+  color: #e9b77b;
+}
+
+.space-card-chevron {
+  display: block;
+  font-size: 19px;
+  line-height: 1;
+  transform: translateY(-2px);
+  transition: transform 0.25s ease;
+}
+
+.space-card-toggle.expanded .space-card-chevron {
+  transform: rotate(180deg) translateY(-2px);
+}
+
+/* Attached dropdown */
+
+.space-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0 0 12px 12px;
+  animation: spaceStatsReveal 0.25s ease both;
+}
+
+.space-stats-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.space-stats-heading span {
+  color: #858c9b;
+  font-size: 0.58rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+}
+
+.space-stats-heading strong {
+  color: #f3f1ed;
+  font-size: 0.9rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.space-stats-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.space-stats-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.space-stats-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.space-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.space-stat-label {
+  color: #858c9b;
+  font-size: 0.65rem;
+}
+
+.space-stat strong {
+  color: #e4e6eb;
+  font-size: 0.85rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.space-stat strong span {
+  color: #858c9b;
+  font-weight: 400;
+}
+
+.space-card-group.expanded {
+  border-radius: 13px 13px 0 0;
+  border-bottom-color: transparent;
+}
+
+@keyframes spaceStatsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-card-group,
+  .space-card-toggle,
+  .space-card-chevron,
+  .space-stats,
+  .space-stats-fill {
+    animation: none;
+    transition: none;
+  }
+}
+
 
 @keyframes holdToSkip {
   to {

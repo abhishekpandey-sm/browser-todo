@@ -1,39 +1,55 @@
+
 import type { Space } from "../../types";
 
 type SpaceCardProps = {
   space: Space;
-  taskCount: number;
+  isExpanded: boolean;
   onClick: () => void;
+  onToggleStats: () => void;
 };
 
 export default function SpaceCard({
   space,
-  taskCount,
+  isExpanded,
   onClick,
+  onToggleStats,
 }: SpaceCardProps) {
   return (
-    <button
-      className="space-card"
-      onClick={onClick}
+    <div
+      className={`space-card-group ${isExpanded ? "expanded" : ""}`}
       style={{
         borderColor: `${space.color}45`,
         background: `${space.color}0D`,
       }}
     >
-      <span
-        className="space-card-icon"
-        style={{ color: space.color }}
-      >
-        {space.icon}
-      </span>
+      <div className="space-card">
+        <button
+          type="button"
+          className="space-card-main"
+          onClick={onClick}
+        >
+          <span
+            className="space-card-icon"
+            style={{ color: space.color }}
+          >
+            {space.icon}
+          </span>
 
-      <span className="space-card-name">
-        {space.name}
-      </span>
+          <span className="space-card-name">
+            {space.name}
+          </span>
+        </button>
 
-      <span className="space-task-count">
-        {taskCount}
-      </span>
-    </button>
+        <button
+          type="button"
+          className={`space-card-toggle ${isExpanded ? "expanded" : ""}`}
+          onClick={onToggleStats}
+          aria-label={isExpanded ? "Collapse statistics" : "Expand statistics"}
+          aria-expanded={isExpanded}
+        >
+          <span className="space-card-chevron">⌄</span>
+        </button>
+      </div>
+    </div>
   );
 }

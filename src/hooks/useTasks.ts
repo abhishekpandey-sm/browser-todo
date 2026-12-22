@@ -1,6 +1,8 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Task } from "../types";
+
+const STORAGE_KEY = "browser-todo-tasks";
 
 const initialTasks: Task[] = [
   {
@@ -37,8 +39,46 @@ const initialTasks: Task[] = [
   },
 ];
 
+function loadTasks(): Task[] {
+  try {
+    const savedTasks = localStorage.getItem(STORAGE_KEY);
+
+    if (savedTasks === null) return initialTasks;
+
+    const parsed: unknown = JSON.parse(savedTasks);
+
+    if (!Array.isArray(parsed)) return initialTasks;
+
+    return parsed.filter(
+      (task): task is Task =>
+        typeof task === "object" &&
+        task !== null &&
+        typeof task.id === "number" &&
+        typeof task.title === "string" &&
+        typeof task.completed === "boolean" &&
+        typeof task.totalTimeSpentMs === "number" &&
+        Number.isFinite(task.totalTimeSpentMs) &&
+        task.totalTimeSpentMs >= 0 &&
+        (task.startedAt === null ||
+          (typeof task.startedAt === "number" &&
+            Number.isFinite(task.startedAt))) &&
+        typeof task.isRunning === "boolean"
+    );
+  } catch {
+    return initialTasks;
+  }
+}
+
 export function useTasks() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(loadTasks);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (error) {
+      console.error("Unable to save tasks:", error);
+    }
+  }, [tasks]);
 
   const toggleTask = (id: number) => {
     const now = Date.now();
