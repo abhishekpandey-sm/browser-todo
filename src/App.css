@@ -1,4 +1,3 @@
-
 .app {
   min-height: 100vh;
   width: 100%;
@@ -304,45 +303,165 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 15px;
-  background: #171b25;
-  border: 1px solid #252b38;
-  border-radius: 11px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
   color: #e4e6eb;
   text-align: left;
-  cursor: pointer;
-  transition: 0.2s ease;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    opacity 250ms ease;
 }
 
 .task-item:hover {
-  background: #1d2330;
-  border-color: #3b4354;
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-.task-check {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  border: 1px solid #687187;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  color: #090b10;
+.task-item.task-running {
+  border-color: rgba(216, 173, 117, 0.4);
+  background: rgba(216, 173, 117, 0.06);
 }
 
-.task-item.completed .task-check {
-  background: #a5b4fc;
-  border-color: #a5b4fc;
+.task-item.completed {
+  opacity: 0.9;
 }
 
 .task-title {
-  font-size: 0.88rem;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  transition:
+    opacity 250ms ease,
+    color 250ms ease,
+    text-decoration-color 250ms ease;
 }
 
 .task-item.completed .task-title {
-  color: #737c8e;
+  opacity: 0.55;
+  color: rgba(255, 255, 255, 0.55);
   text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-decoration-thickness: 1px;
 }
+
+.task-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ddd;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.task-control-button:hover {
+  background: rgba(216, 173, 117, 0.2);
+  color: #D8AD75;
+  transform: scale(1.06);
+}
+
+.task-checkbox {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: transparent;
+  color: #26382F;
+  cursor: pointer;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.task-checkbox:hover {
+  border-color: #D8AD75;
+  transform: scale(1.08);
+}
+
+.task-checkbox.completed {
+  background: #8EBD9B;
+  border-color: #8EBD9B;
+  box-shadow: 0 0 10px rgba(142, 189, 155, 0.12);
+  animation: checkboxPop 280ms ease;
+}
+
+.task-checkbox.completed svg {
+  animation: checkDraw 220ms ease both;
+}
+
+.task-checkbox:focus-visible,
+.task-control-button:focus-visible {
+  outline: 2px solid #D8AD75;
+  outline-offset: 4px;
+}
+
+@keyframes checkboxPop {
+  0% { transform: scale(0.75); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes checkDraw {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (hover: none) {
+  .task-item:hover {
+    background: rgba(255, 255, 255, 0.025);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-checkbox,
+  .task-checkbox.completed,
+  .task-checkbox.completed svg,
+  .task-title,
+  .task-item,
+  .task-control-button {
+    animation: none;
+    transition: none;
+  }
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
 
 .empty-tasks {
   color: #777f90;
@@ -676,64 +795,6 @@
   color: #d0d7ff;
 }
 
-.task-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.task-item.task-running {
-  border-color: rgba(216, 173, 117, 0.4);
-  background: rgba(216, 173, 117, 0.06);
-}
-
-.task-title {
-  flex: 1;
-  text-align: left;
-}
-
-.task-time {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.task-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.task-control-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #ddd;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.task-control-button:hover {
-  background: rgba(216, 173, 117, 0.2);
-  color: #D8AD75;
-}
-
-.task-complete-button:hover {
-  background: rgba(80, 180, 120, 0.2);
-  color: #75c995;
-}
-
 .active-focus {
   display: flex;
   align-items: center;
@@ -953,20 +1014,47 @@
   color: #f28b82;
 }
 
+
+/* Task checkbox */
 .task-checkbox {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: transparent;
+  color: #26382F;
+  cursor: pointer;
   transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.2s ease;
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.task-checkbox:active {
-  transform: scale(0.85);
+/* Completed task */
+.task-title {
+  transition:
+    opacity 250ms ease,
+    color 250ms ease,
+    text-decoration-color 250ms ease;
 }
 
-.task-checkbox.completed {
-  animation: checkboxPop 0.3s ease;
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .task-checkbox,
+  .task-checkbox.completed,
+  .task-checkbox.completed svg,
+  .task-title {
+    animation: none;
+    transition: none;
+  }
 }
+
 
 .skip-hint {
   position: fixed;
@@ -1000,20 +1088,6 @@
 @keyframes holdToSkip {
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes checkboxPop {
-  0% {
-    transform: scale(0.85);
-  }
-
-  60% {
-    transform: scale(1.18);
-  }
-
-  100% {
-    transform: scale(1);
   }
 }
 

@@ -99,11 +99,9 @@ export default function TaskPanel({
           <TaskItem
             key={task.id}
             task={task}
-            now={now}
             onToggle={onToggleTask}
             onStart={onStartTask}
             onPause={onPauseTask}
-            onComplete={onCompleteTask}
           />
         ))}
 
