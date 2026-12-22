@@ -79,8 +79,7 @@ const lastVisit = Number(
     toggleTask,
     createTask,
     startTask,
-    pauseTask,
-    completeTask,
+    pauseTask
   } = useTasks();
 
   const { spaces, createSpace } = useSpaces();
@@ -275,7 +274,6 @@ const lastVisit = Number(
               onSelectSpace={setSelectedSpaceId}
               onStartTask={startTask}
               onPauseTask={pauseTask}
-              onCompleteTask={completeTask}
               onBack={() => setSelectedSpaceId(null)}
               onAddTask={openTaskModal}
               onAddSpace={() => setShowSpaceModal(true)}

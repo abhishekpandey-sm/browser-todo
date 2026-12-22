@@ -12,7 +12,6 @@ type TaskPanelProps = {
   onToggleTask: (id: number) => void;
   onStartTask: (id: number) => void;
   onPauseTask: (id: number) => void;
-  onCompleteTask: (id: number) => void;
   onSelectSpace: (id: number) => void;
   onBack: () => void;
   onAddTask: () => void;
@@ -27,7 +26,6 @@ export default function TaskPanel({
   onToggleTask,
   onStartTask,
   onPauseTask,
-  onCompleteTask,
   onSelectSpace,
   onBack,
   onAddTask,
@@ -82,6 +80,7 @@ export default function TaskPanel({
         <SpacesList
           spaces={spaces}
           tasks={tasks}
+          now={now}
           onSelect={onSelectSpace}
         />
       )}
