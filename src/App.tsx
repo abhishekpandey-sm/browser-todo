@@ -26,7 +26,7 @@ const displayName = "Abhishek";
 
 const GREETING_DURATION = 2600;
 const QUOTE_DURATION = 4000;
-const LONG_PRESS_DURATION = 1000;
+const LONG_PRESS_DURATION = 400;
 
 function App() {
   const [stage, setStage] = useState<Stage>("greeting");
@@ -37,6 +37,25 @@ function App() {
 
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [showSpaceModal, setShowSpaceModal] = useState(false);
+
+  const [toastType, setToastType] = useState<"success" | "error">("success");
+
+  const [toast, setToast] = useState("");
+
+  const toastTimer = useRef<number | null>(null);
+
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    setToast(message);
+    setToastType(type);
+
+    if (toastTimer.current) {
+      window.clearTimeout(toastTimer.current);
+    }
+
+    toastTimer.current = window.setTimeout(() => {
+      setToast("");
+    }, 2800);
+  };
 
   const pressTimer = useRef<number | null>(null);
 
@@ -101,6 +120,14 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+  return () => {
+    if (toastTimer.current !== null) {
+      window.clearTimeout(toastTimer.current);
+    }
+  };
+}, []);
+
   const handlePointerDown = () => {
     if (stage !== "quote") return;
 
@@ -123,16 +150,32 @@ function App() {
   const handleCreateTask = (
     title: string,
     spaceId: number | null
-  ) => {
-    createTask(title, spaceId);
+  ): boolean => {
+    const success = createTask(title, spaceId);
+
+    if (!success) {
+      showToast("This task already exists in this Space.", "error");
+      return false;
+    }
+
+    showToast("Task created successfully.", "success");
+    return true;
   };
 
   const handleCreateSpace = (
     name: string,
     icon: string,
     color: string
-  ) => {
-    createSpace(name, icon, color);
+  ): boolean => {
+    const success = createSpace(name, icon, color);
+
+    if (!success) {
+      showToast("A Space with this name already exists.", "error");
+      return false;
+    }
+    
+    showToast("Space created successfully.", "success");
+    return true;
   };
 
   return (
@@ -203,6 +246,18 @@ function App() {
               onCreate={handleCreateSpace}
             />
           )}
+        </div>
+      )}
+
+      {toast && (
+        <div
+          className={`toast-notification toast-${toastType}`}
+          key={toast}
+        >
+          <span className="toast-icon">
+            {toastType === "success" ? "✓" : "!"}
+          </span>
+          <span>{toast}</span>
         </div>
       )}
     </main>

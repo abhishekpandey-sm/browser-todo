@@ -17,7 +17,7 @@ export default function TaskItem({
       }`}
       onClick={() => onToggle(task.id)}
     >
-      <span className="task-check">
+      <span className={`task-checkbox ${task.completed ? "completed" : ""}`}>
         {task.completed && <Check size={14} />}
       </span>
 

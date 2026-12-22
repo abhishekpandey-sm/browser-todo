@@ -22,21 +22,33 @@ export function useTasks() {
     );
   };
 
-  const createTask = (
-    title: string,
-    spaceId: number | null
-  ) => {
-    if (!title.trim()) return;
+  const createTask = (title: string, spaceId: number | null): boolean => {
+    const trimmedTitle = title.trim().replace(/\s+/g, " ");
+
+    if (!trimmedTitle) return false;
+
+    const isDuplicate = tasks.some(
+        (task) =>
+        task.title.trim().replace(/\s+/g, " ").toLowerCase() ===
+            trimmedTitle.toLowerCase() &&
+        (task.spaceId ?? null) === spaceId
+    );
+
+    if (isDuplicate) {
+        return false;
+    }
 
     setTasks((current) => [
-      ...current,
-      {
+        ...current,
+        {
         id: Date.now(),
-        title: title.trim(),
+        title: trimmedTitle,
         completed: false,
         spaceId,
-      },
+        },
     ]);
+
+    return true;
   };
 
   return {

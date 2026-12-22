@@ -7,7 +7,7 @@ type AddSpaceModalProps = {
     name: string,
     icon: string,
     color: string
-  ) => void;
+  ) => boolean;
 };
 
 const icons = ["📁", "💻", "🎓", "🎯", "💡", "❤️"];
@@ -30,9 +30,13 @@ export default function AddSpaceModal({
 
   const handleCreate = () => {
     if (!name.trim()) return;
-    onCreate(name, icon, color);
-    onClose();
-  };
+
+    const success = onCreate(name, icon, color);
+
+    if (success) {
+        onClose();
+    };
+  }
 
   return (
     <Modal onClose={onClose}>

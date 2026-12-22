@@ -9,7 +9,7 @@ type AddTaskModalProps = {
   onCreate: (
     title: string,
     spaceId: number | null
-  ) => void;
+  ) => boolean;
 };
 
 export default function AddTaskModal({
@@ -25,8 +25,11 @@ export default function AddTaskModal({
   const handleCreate = () => {
     if (!taskName.trim()) return;
 
-    onCreate(taskName, taskSpaceId);
-    onClose();
+    const success = onCreate(taskName, taskSpaceId);
+
+    if (success) {
+      onClose();
+    }
   };
 
   return (
