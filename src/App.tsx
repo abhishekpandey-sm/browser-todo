@@ -18,6 +18,8 @@ import DateCountdown from "./components/dashboard/DateCountdown";
 import ProgressRing from "./components/dashboard/ProgressRing";
 import GoalsPanel from "./components/dashboard/GoalsPanel";
 
+import Modal from "./components/common/Modal";
+
 import TaskPanel from "./components/tasks/TaskPanel";
 import AddTaskModal from "./components/tasks/AddTaskModal";
 import AddSpaceModal from "./components/spaces/AddSpaceModal";
@@ -51,6 +53,7 @@ const lastVisit = Number(
 
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [showSpaceModal, setShowSpaceModal] = useState(false);
+  const [spaceToDeleteId, setSpaceToDeleteId] = useState<number | null>(null);
 
   const [toastType, setToastType] = useState<"success" | "error">("success");
 
@@ -79,10 +82,12 @@ const lastVisit = Number(
     toggleTask,
     createTask,
     startTask,
-    pauseTask
+    pauseTask,
+    deleteTask,
+    handleSpaceTasks
   } = useTasks();
 
-  const { spaces, createSpace } = useSpaces();
+  const { spaces, createSpace, deleteSpace } = useSpaces();
 
   const selectedSpace = spaces.find(
     (space) => space.id === selectedSpaceId
@@ -231,6 +236,29 @@ const lastVisit = Number(
     return true;
   };
 
+  const handleDeleteSpace = (
+    action: "delete" | "keep"
+  ) => {
+    if (spaceToDeleteId === null) return;
+
+    const spaceId = spaceToDeleteId;
+
+    handleSpaceTasks(spaceId, action);
+    deleteSpace(spaceId);
+
+    if (selectedSpaceId === spaceId) {
+      setSelectedSpaceId(null);
+    }
+
+    setSpaceToDeleteId(null);
+
+    showToast(
+      action === "delete"
+        ? "Space and its tasks deleted."
+        : "Space deleted. Tasks moved to All Tasks."
+    );
+  };
+
   return (
     <main
       className="app"
@@ -277,6 +305,8 @@ const lastVisit = Number(
               onBack={() => setSelectedSpaceId(null)}
               onAddTask={openTaskModal}
               onAddSpace={() => setShowSpaceModal(true)}
+              onDeleteTask={deleteTask}
+              onDeleteSpace={setSpaceToDeleteId}
             />
 
             <GoalsPanel />
@@ -297,6 +327,57 @@ const lastVisit = Number(
               onCreate={handleCreateSpace}
             />
           )}
+
+          {spaceToDeleteId !== null && (() => {
+            const space = spaces.find(
+              (item) => item.id === spaceToDeleteId
+            );
+
+            if (!space) return null;
+
+            const spaceTaskCount = tasks.filter(
+              (task) => task.spaceId === space.id
+            ).length;
+
+            return (
+              <Modal onClose={() => setSpaceToDeleteId(null)}>
+                <div className="delete-space-modal">
+                  <span className="eyebrow">DELETE SPACE</span>
+
+                  <h2>Delete "{space.name}"?</h2>
+
+                  <p>
+                    This Space contains {spaceTaskCount}{" "}
+                    {spaceTaskCount === 1 ? "task" : "tasks"}.
+                    What would you like to do with them?
+                  </p>
+
+                  <button
+                    className="delete-space-option danger"
+                    onClick={() => handleDeleteSpace("delete")}
+                  >
+                    <strong>Delete Space & All Tasks</strong>
+                    <span>Permanently delete the Space and its tasks.</span>
+                  </button>
+
+                  <button
+                    className="delete-space-option"
+                    onClick={() => handleDeleteSpace("keep")}
+                  >
+                    <strong>Delete Space & Keep Tasks</strong>
+                    <span>Move all tasks into your standalone task list.</span>
+                  </button>
+
+                  <button
+                    className="delete-space-cancel"
+                    onClick={() => setSpaceToDeleteId(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </Modal>
+            );
+          })()}
         </div>
       )}
 

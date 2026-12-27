@@ -16,6 +16,8 @@ type TaskPanelProps = {
   onBack: () => void;
   onAddTask: () => void;
   onAddSpace: () => void;
+  onDeleteTask: (id: number) => void;
+  onDeleteSpace: (id: number) => void;
 };
 
 export default function TaskPanel({
@@ -30,6 +32,8 @@ export default function TaskPanel({
   onBack,
   onAddTask,
   onAddSpace,
+  onDeleteTask,
+  onDeleteSpace
 }: TaskPanelProps) {
   const [now, setNow] = useState(Date.now());
 
@@ -82,6 +86,7 @@ export default function TaskPanel({
           tasks={tasks}
           now={now}
           onSelect={onSelectSpace}
+          onDelete={onDeleteSpace}
         />
       )}
 
@@ -101,7 +106,8 @@ export default function TaskPanel({
             onToggle={onToggleTask}
             onStart={onStartTask}
             onPause={onPauseTask}
-          />
+            onDelete={onDeleteTask}
+            />
         ))}
 
         {visibleTasks.length === 0 && (
