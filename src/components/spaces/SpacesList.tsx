@@ -1,7 +1,11 @@
+import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { X, Sparkles } from "lucide-react";
+import { createPortal } from "react-dom";
 
-import { useState } from "react";
 import type { Space, Task } from "../../types";
 import SpaceCard from "./SpaceCard";
+
 import {
   formatFocusTime,
   getSpaceFocusStats,
@@ -20,27 +24,76 @@ export default function SpacesList({
   tasks,
   now,
   onSelect,
-  onDelete
+  onDelete,
 }: SpacesListProps) {
-  const [expandedSpaces, setExpandedSpaces] = useState<Set<number>>(
-    new Set()
-  );
+  const [activeSpaceId, setActiveSpaceId] = useState<number | null>(null);
 
-  const toggleExpanded = (id: number) => {
-    setExpandedSpaces((current) => {
-      const updated = new Set(current);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-      if (updated.has(id)) {
-        updated.delete(id);
-      } else {
-        updated.add(id);
-      }
-
-      return updated;
-    });
+  const clearHoverTimer = () => {
+    if (hoverTimer.current !== null) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
   };
 
+  const handleMouseEnter = (id: number) => {
+    clearHoverTimer();
+
+    if (activeSpaceId === id) return;
+
+    hoverTimer.current = setTimeout(() => {
+      setActiveSpaceId(id);
+      hoverTimer.current = null;
+    }, 3000);
+  };
+
+  const handleMouseLeave = () => {
+    clearHoverTimer();
+  };
+
+  const toggleStats = (id: number) => {
+    clearHoverTimer();
+
+    setActiveSpaceId((current) => current === id ? null : id);
+  };
+
+  const closeStats = () => {
+    clearHoverTimer();
+    setActiveSpaceId(null);
+  };
+
+  const activeSpace = spaces.find(
+    (space) => space.id === activeSpaceId
+  );
+
+  useEffect(() => {
+    if (!activeSpace) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeStats();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeSpace]);
+
+  useEffect(() => {
+    return () => {
+      clearHoverTimer();
+    };
+  }, []);
+
   if (spaces.length === 0) return null;
+
+  const activeStats = activeSpace
+    ? getSpaceFocusStats(tasks, activeSpace.id, now)
+    : null;
 
   return (
     <div className="spaces-section">
@@ -51,64 +104,126 @@ export default function SpacesList({
 
       <div className="spaces-grid">
         {spaces.map((space) => {
-          const stats = getSpaceFocusStats(tasks, space.id, now);
-          const isExpanded = expandedSpaces.has(space.id);
+          const isExpanded = activeSpaceId === space.id;
 
           return (
-            <div className="space-wrapper" key={space.id}>
+            <div
+              className="space-wrapper"
+              key={space.id}
+              onMouseEnter={() => handleMouseEnter(space.id)}
+              onMouseLeave={handleMouseLeave}
+            >
               <SpaceCard
                 space={space}
                 isExpanded={isExpanded}
                 onClick={() => onSelect(space.id)}
-                onToggleStats={() => toggleExpanded(space.id)}
+                onToggleStats={() => toggleStats(space.id)}
                 onDelete={() => onDelete(space.id)}
               />
-
-              {isExpanded && (
-                <div
-                  className="space-stats"
-                  style={{
-                    borderColor: `${space.color}45`,
-                    background: `${space.color}0D`,
-                  }}
-                >
-                  <div className="space-stats-heading">
-                    <span>COMPLETION</span>
-                    <strong>{stats.completionPercentage}%</strong>
-                  </div>
-
-                  <div className="space-stats-track">
-                    <div
-                      className="space-stats-fill"
-                      style={{
-                        width: `${stats.completionPercentage}%`,
-                        backgroundColor: space.color,
-                      }}
-                    />
-                  </div>
-
-                  <div className="space-stats-bottom">
-                    <div className="space-stat">
-                      <span className="space-stat-label">Tasks completed</span>
-                      <strong>
-                        {stats.completedTasks}
-                        <span> / {stats.totalTasks}</span>
-                      </strong>
-                    </div>
-
-                    <div className="space-stat">
-                      <span className="space-stat-label">Focus time</span>
-                      <strong>
-                        {formatFocusTime(stats.totalTimeSpentMs)}
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           );
         })}
       </div>
+
+      {activeSpace &&
+        activeStats &&
+        createPortal(
+            <div
+            className="space-stats-backdrop"
+            onClick={closeStats}
+            >
+          <div
+            className="space-stats"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeSpace.name} statistics`}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+                borderColor: `${activeSpace.color}80`,
+                background: `
+                    radial-gradient(
+                    circle at 15% 0%,
+                    ${activeSpace.color}30,
+                    transparent 55%
+                    ),
+                    linear-gradient(
+                    145deg,
+                    color-mix(in srgb, ${activeSpace.color} 20%, #202530),
+                    #0c0f17
+                    )
+                `,
+                } as CSSProperties}
+          >
+            <div className="space-stats-topline">
+              <div className="space-stats-identity">
+                <span
+                  className="space-stats-icon"
+                  style={{ color: activeSpace.color }}
+                >
+                  {activeSpace.icon}
+                </span>
+
+                <div>
+                  <h3>{activeSpace.name}</h3>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="space-stats-close"
+                onClick={closeStats}
+                aria-label="Close statistics"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <div className="space-stats-divider" />
+
+            <div className="space-stats-heading">
+              <span>COMPLETION</span>
+              <strong>{activeStats.completionPercentage}%</strong>
+            </div>
+
+            <div className="space-stats-track">
+              <div
+                className="space-stats-fill"
+                style={{
+                  width: `${activeStats.completionPercentage}%`,
+                  backgroundColor: activeSpace.color,
+                }}
+              />
+            </div>
+
+            <div className="space-stats-bottom">
+              <div className="space-stat">
+                <span className="space-stat-label">
+                  Tasks completed
+                </span>
+                <strong>
+                  {activeStats.completedTasks}
+                  <span> / {activeStats.totalTasks}</span>
+                </strong>
+              </div>
+
+              <div className="space-stat">
+                <span className="space-stat-label">
+                  Focus time
+                </span>
+                <strong>
+                  {formatFocusTime(activeStats.totalTimeSpentMs)}
+                </strong>
+              </div>
+            </div>
+
+            <div className="space-stats-footer">
+              <Sparkles size={13} />
+              <span>Your focus, in one place</span>
+            </div>
+          </div>
+         </div>,
+        document.body
+      )}
     </div>
   );
 }

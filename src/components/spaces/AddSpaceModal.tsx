@@ -13,11 +13,14 @@ type AddSpaceModalProps = {
 const icons = ["📁", "💻", "🎓", "🎯", "💡", "❤️"];
 
 const colors = [
-  "#e9b77b",
-  "#a5b4fc",
-  "#86cdb0",
-  "#f28b82",
-  "#c4a1ff",
+  "#E5A64B", // Amber
+  "#548FE8", // Blue
+  "#9670E8", // Violet
+  "#38A879", // Emerald
+  "#E87972", // Coral
+  "#D96E9B", // Rose
+  "#36AAA6", // Teal
+  "#7186E8", // Indigo
 ];
 
 export default function AddSpaceModal({
@@ -26,7 +29,7 @@ export default function AddSpaceModal({
 }: AddSpaceModalProps) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("📁");
-  const [color, setColor] = useState("#e9b77b");
+  const [color, setColor] = useState("#E5A64B");
 
   const handleCreate = () => {
     if (!name.trim()) return;

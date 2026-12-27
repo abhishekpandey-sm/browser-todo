@@ -24,7 +24,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     return savedTheme === "light" ? "light" : "dark";
   });
-
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("browser-todo-theme", theme);
