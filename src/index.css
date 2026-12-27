@@ -1,3 +1,97 @@
+:root {
+  /* App backgrounds */
+  --app-bg: #090b10;
+  --surface: #10131b;
+  --surface-raised: #191e29;
+  --surface-hover: #202633;
+
+  /* Borders */
+  --border: #292f3b;
+  --border-subtle: #202630;
+
+  /* Typography */
+  --text-primary: #f3f1ed;
+  --text-secondary: #9299a9;
+  --text-muted: #777f90;
+
+  /* Global primary accent — Electric Blue */
+  --accent: #477DDB;
+  --accent-hover: #6094ED;
+  --accent-soft: #1C2C48;
+
+  /* Progress tracker */
+  --progress-task: #477DDB;
+  --progress-task-track: #28313F;
+  --progress-focus: #55C98A;
+  --progress-focus-track: #283A32;
+
+  /* Active running task */
+  --running-bg: #14251D;
+  --running-border: #285B43;
+  --running-accent: #65D69A;
+  --running-text: #E6F5EC;
+  --running-muted: #91B5A0;
+
+  /* Status colors */
+  --success: #65D69A;
+  --danger: #e87979;
+  --warning: #e5a64b;
+
+  /* Space colors */
+  --space-amber: #e5a64b;
+  --space-blue: #548fe8;
+  --space-violet: #9670e8;
+  --space-emerald: #38a879;
+  --space-coral: #e87972;
+  --space-rose: #d96e9b;
+  --space-teal: #36aaa6;
+  --space-indigo: #7186e8;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  /* App backgrounds */
+  --app-bg: #f4f2ee;
+  --surface: #ffffff;
+  --surface-raised: #eeece7;
+  --surface-hover: #e6e3dc;
+
+  /* Borders */
+  --border: #dedbd3;
+  --border-subtle: #e9e6df;
+
+  /* Typography */
+  --text-primary: #20232b;
+  --text-secondary: #555d6b;
+  --text-muted: #777f8c;
+
+  /* Global primary accent — Electric Blue */
+  --accent: #356BC4;
+  --accent-hover: #2859A8;
+  --accent-soft: #E5EDFA;
+
+  /* Progress tracker */
+  --progress-task: #356BC4;
+  --progress-task-track: #DCE4F0;
+  --progress-focus: #278B5B;
+  --progress-focus-track: #DCECE2;
+
+  /* Active running task */
+  --running-bg: #EAF5ED;
+  --running-border: #B8DCC4;
+  --running-accent: #278B5B;
+  --running-text: #193D2B;
+  --running-muted: #527B61;
+
+  /* Status colors */
+  --success: #278B5B;
+  --danger: #c44f4f;
+  --warning: #a66a19;
+
+  color-scheme: light;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -9,9 +103,10 @@ body,
 #root {
   width: 100%;
   min-height: 100%;
-  background: #090b10;
+  background: var(--app-bg);
 }
 
 body {
   margin: 0;
+  color: var(--text-primary);
 }

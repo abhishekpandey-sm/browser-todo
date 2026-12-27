@@ -48,10 +48,18 @@ export default function TaskPanel({
   const activeTask = tasks.find((task) => task.isRunning);
 
   return (
-    <div className="tasks-panel">
+      <div
+        className={`tasks-panel ${selectedSpace ? "space-themed-panel" : ""}`}
+        style={
+            selectedSpace
+            ? {
+                "--space-color": selectedSpace.color,
+                } as React.CSSProperties
+            : undefined
+        }
+      >
       <div className="section-heading">
         <div>
-          <span className="eyebrow">STAY FOCUSED</span>
 
           <h3>
             {selectedSpace ? selectedSpace.name : "Today's tasks"}
