@@ -69,6 +69,7 @@ function loadTasks(): Task[] {
   }
 }
 
+
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
 
@@ -208,6 +209,27 @@ export function useTasks() {
     );
   };
 
+  const deleteTask = (id: number) => {
+    setTasks((current) => current.filter((task) => task.id !== id));
+  };
+
+  const handleSpaceTasks = (
+  spaceId: number,
+  action: "delete" | "keep"
+    ) => {
+    setTasks((current) => {
+        if (action === "delete") {
+        return current.filter((task) => task.spaceId !== spaceId);
+        }
+
+        return current.map((task) =>
+        task.spaceId === spaceId
+            ? { ...task, spaceId: null }
+            : task
+        );
+    });
+  };
+
   return {
     tasks,
     toggleTask,
@@ -215,5 +237,7 @@ export function useTasks() {
     startTask,
     pauseTask,
     completeTask,
+    deleteTask,
+    handleSpaceTasks
   };
 }

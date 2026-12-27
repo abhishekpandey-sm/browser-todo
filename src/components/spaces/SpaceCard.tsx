@@ -1,4 +1,5 @@
 
+import { Trash2 } from "lucide-react";
 import type { Space } from "../../types";
 
 type SpaceCardProps = {
@@ -6,6 +7,7 @@ type SpaceCardProps = {
   isExpanded: boolean;
   onClick: () => void;
   onToggleStats: () => void;
+  onDelete: () => void;
 };
 
 export default function SpaceCard({
@@ -13,6 +15,7 @@ export default function SpaceCard({
   isExpanded,
   onClick,
   onToggleStats,
+  onDelete,
 }: SpaceCardProps) {
   return (
     <div
@@ -48,6 +51,19 @@ export default function SpaceCard({
           aria-expanded={isExpanded}
         >
           <span className="space-card-chevron">⌄</span>
+        </button>
+
+        <button
+            type="button"
+            className="space-card-delete"
+            onClick={(event) => {
+                event.stopPropagation();
+                onDelete();
+            }}
+            aria-label={`Delete ${space.name} space`}
+            title="Delete space"
+            >
+            <Trash2 size={13} strokeWidth={1.8} />
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 
-import { Check, Play, Pause } from "lucide-react";
+import { Check, Play, Pause, Trash2 } from "lucide-react";
 import type { Task } from "../../types";
 
 type TaskItemProps = {
@@ -7,6 +7,7 @@ type TaskItemProps = {
   onToggle: (id: number) => void;
   onStart: (id: number) => void;
   onPause: (id: number) => void;
+  onDelete: (id: number) => void;
 };
 
 export default function TaskItem({
@@ -14,6 +15,7 @@ export default function TaskItem({
   onToggle,
   onStart,
   onPause,
+  onDelete,
 }: TaskItemProps) {
   return (
     <div
@@ -36,9 +38,9 @@ export default function TaskItem({
 
       <span className="task-title">{task.title}</span>
 
-      {!task.completed && (
-        <div className="task-controls">
-          {task.isRunning ? (
+      <div className="task-controls">
+        {!task.completed && (
+          task.isRunning ? (
             <button
               className="task-control-button"
               onClick={() => onPause(task.id)}
@@ -56,9 +58,19 @@ export default function TaskItem({
             >
               <Play size={15} />
             </button>
-          )}
-        </div>
-      )}
+          )
+        )}
+
+        <button
+          className="task-control-button task-delete-button"
+          onClick={() => onDelete(task.id)}
+          title="Delete task"
+          aria-label={`Delete ${task.title}`}
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
     </div>
   );
 }
+

@@ -65,8 +65,13 @@ export function useSpaces() {
     return true;
   };
 
+  const deleteSpace = (id: number) => {
+    setSpaces((current) => current.filter((space) => space.id !== id));
+  };
+  
   return {
     spaces,
     createSpace,
+    deleteSpace
   };
 }

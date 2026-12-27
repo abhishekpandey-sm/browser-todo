@@ -11,6 +11,7 @@ type SpacesListProps = {
   spaces: Space[];
   tasks: Task[];
   now: number;
+  onDelete: (id: number) => void;
   onSelect: (id: number) => void;
 };
 
@@ -19,6 +20,7 @@ export default function SpacesList({
   tasks,
   now,
   onSelect,
+  onDelete
 }: SpacesListProps) {
   const [expandedSpaces, setExpandedSpaces] = useState<Set<number>>(
     new Set()
@@ -59,6 +61,7 @@ export default function SpacesList({
                 isExpanded={isExpanded}
                 onClick={() => onSelect(space.id)}
                 onToggleStats={() => toggleExpanded(space.id)}
+                onDelete={() => onDelete(space.id)}
               />
 
               {isExpanded && (
