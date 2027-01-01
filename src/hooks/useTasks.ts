@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { Task } from "../types";
 
 const STORAGE_KEY = "browser-todo-tasks";
+const DEFAULT_TIMER_DURATION_MS = 30 * 60 * 1000;
 
 function getLocalDate(): string {
   const date = new Date();
@@ -24,6 +25,8 @@ const initialTasks: Task[] = [
     isRunning: false,
     repeatDaily: false,
     createdDate: getLocalDate(),
+    timerDurationMs: DEFAULT_TIMER_DURATION_MS,
+    timerElapsedMs: 0,
   },
   {
     id: 2,
@@ -34,6 +37,8 @@ const initialTasks: Task[] = [
     isRunning: false,
     repeatDaily: false,
     createdDate: getLocalDate(),
+    timerDurationMs: DEFAULT_TIMER_DURATION_MS,
+    timerElapsedMs: 0,
   },
   {
     id: 3,
@@ -44,6 +49,8 @@ const initialTasks: Task[] = [
     isRunning: false,
     repeatDaily: false,
     createdDate: getLocalDate(),
+    timerDurationMs: DEFAULT_TIMER_DURATION_MS,
+    timerElapsedMs: 0,
   },
   {
     id: 4,
@@ -54,6 +61,8 @@ const initialTasks: Task[] = [
     isRunning: false,
     repeatDaily: false,
     createdDate: getLocalDate(),
+    timerDurationMs: DEFAULT_TIMER_DURATION_MS,
+    timerElapsedMs: 0,
   },
 ];
 
@@ -76,8 +85,10 @@ function normalizeTasksForToday(tasks: Task[]): Task[] {
         completed: false,
         isRunning: false,
         startedAt: null,
+        totalTimeSpentMs: 0,
+        timerElapsedMs: 0,
         createdDate: today,
-      });
+        });
 
       return updatedTasks;
     }
@@ -127,6 +138,19 @@ function loadTasks(): Task[] {
       totalTimeSpentMs: task.totalTimeSpentMs as number,
       startedAt: task.startedAt as number | null,
       isRunning: task.isRunning as boolean,
+      timerDurationMs:
+        typeof task.timerDurationMs === "number" &&
+        Number.isFinite(task.timerDurationMs) &&
+        task.timerDurationMs > 0
+            ? task.timerDurationMs
+            : DEFAULT_TIMER_DURATION_MS,
+
+      timerElapsedMs:
+        typeof task.timerElapsedMs === "number" &&
+        Number.isFinite(task.timerElapsedMs) &&
+        task.timerElapsedMs >= 0
+            ? task.timerElapsedMs
+            : 0,
 
       // Existing tasks are retained until the next midnight.
       repeatDaily:
@@ -150,7 +174,7 @@ function loadTasks(): Task[] {
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
-
+  const notifiedTaskIds = useRef<Set<number>>(new Set());
   // Persist task changes.
   useEffect(() => {
     try {
@@ -218,34 +242,128 @@ export function useTasks() {
     };
   }, []);
 
+  // Automatically stop tasks when their countdown expires.
+  useEffect(() => {
+    const checkTimerExpiry = () => {
+        const now = Date.now();
+
+        const expiredTasks = tasks.filter((task) => {
+        if (!task.isRunning || task.startedAt === null) {
+            return false;
+        }
+
+        const elapsed = Math.max(0, now - task.startedAt);
+        const remaining =
+            task.timerDurationMs - task.timerElapsedMs;
+
+        return elapsed >= remaining;
+        });
+
+        if (expiredTasks.length === 0) return;
+
+        const newExpiredTasks = expiredTasks.filter(
+        (task) => !notifiedTaskIds.current.has(task.id)
+        );
+
+        expiredTasks.forEach((task) => {
+        notifiedTaskIds.current.add(task.id);
+        });
+
+        setTasks((current) =>
+        current.map((task) => {
+            const expired = expiredTasks.find(
+            (item) => item.id === task.id
+            );
+
+            if (
+            !expired ||
+            !task.isRunning ||
+            task.startedAt === null
+            ) {
+            return task;
+            }
+
+            const elapsed = Math.max(0, now - task.startedAt);
+            const remaining = Math.max(
+            0,
+            task.timerDurationMs - task.timerElapsedMs
+            );
+
+            const recordedTime = Math.min(elapsed, remaining);
+
+            return {
+            ...task,
+            totalTimeSpentMs:
+                task.totalTimeSpentMs + recordedTime,
+            timerElapsedMs: task.timerDurationMs,
+            startedAt: null,
+            isRunning: false,
+            };
+        })
+        );
+
+        if (newExpiredTasks.length > 0) {
+        const names = newExpiredTasks
+            .map((task) => task.title)
+            .join(", ");
+
+        // In-app/browser alert.
+        window.alert(`Time's up!\n\n${names}`);
+
+        // Desktop notification, if permission is granted.
+        if (
+            "Notification" in window &&
+            Notification.permission === "granted"
+        ) {
+            newExpiredTasks.forEach((task) => {
+            new Notification("Task timer finished!", {
+                body: `Time is up for "${task.title}".`,
+            });
+            });
+        }
+        }
+    };
+
+    const interval = window.setInterval(checkTimerExpiry, 500);
+
+    checkTimerExpiry();
+
+    return () => window.clearInterval(interval);
+  }, [tasks]);
+
   const toggleTask = (id: number) => {
     const now = Date.now();
 
     setTasks((current) =>
-      current.map((task) => {
+        current.map((task) => {
         if (task.id !== id) return task;
 
         const completed = !task.completed;
+        const elapsed =
+            task.isRunning && task.startedAt !== null
+            ? Math.max(0, now - task.startedAt)
+            : 0;
 
         return {
-          ...task,
-          completed,
-          totalTimeSpentMs:
-            completed && task.isRunning && task.startedAt !== null
-              ? task.totalTimeSpentMs +
-                Math.max(0, now - task.startedAt)
-              : task.totalTimeSpentMs,
-          startedAt: completed ? null : task.startedAt,
-          isRunning: completed ? false : task.isRunning,
+            ...task,
+            completed,
+            totalTimeSpentMs: task.totalTimeSpentMs + elapsed,
+            timerElapsedMs: Math.min(
+            task.timerDurationMs,
+            task.timerElapsedMs + elapsed
+            ),
+            startedAt: null,
+            isRunning: false,
         };
-      })
+        })
     );
   };
 
   const createTask = (
     title: string,
     spaceId: number | null,
-    repeatDaily: boolean
+    repeatDaily: boolean,
+    timerDurationMs: number
   ): boolean => {
     const trimmedTitle = title.trim().replace(/\s+/g, " ");
 
@@ -267,12 +385,14 @@ export function useTasks() {
         title: trimmedTitle,
         completed: false,
         spaceId,
+        timerDurationMs,
+        timerElapsedMs: 0,
         totalTimeSpentMs: 0,
         startedAt: null,
         isRunning: false,
         repeatDaily,
         createdDate: getLocalDate(),
-      },
+      }
     ]);
 
     return true;
@@ -281,56 +401,84 @@ export function useTasks() {
   const startTask = (id: number) => {
     const now = Date.now();
 
-    setTasks((current) =>
-      current.map((task) => {
-        if (task.id === id) {
-          if (task.completed || task.isRunning) return task;
+    notifiedTaskIds.current.delete(id);
 
-          return {
+    setTasks((current) =>
+        current.map((task) => {
+        if (task.id === id) {
+            if (task.completed || task.isRunning) return task;
+
+            // An expired task can be restarted with a fresh timer.
+            const isExpired =
+            task.timerElapsedMs >= task.timerDurationMs;
+
+            return {
             ...task,
+            timerElapsedMs: isExpired ? 0 : task.timerElapsedMs,
             isRunning: true,
             startedAt: now,
-          };
+            };
         }
 
+        // Pause any previously running task.
         if (task.isRunning && task.startedAt !== null) {
-          return {
+            const elapsed = Math.max(0, now - task.startedAt);
+            const remaining = Math.max(
+            0,
+            task.timerDurationMs - task.timerElapsedMs
+            );
+
+            const recordedTime = Math.min(elapsed, remaining);
+
+            return {
             ...task,
             totalTimeSpentMs:
-              task.totalTimeSpentMs +
-              Math.max(0, now - task.startedAt),
+                task.totalTimeSpentMs + recordedTime,
+            timerElapsedMs:
+                task.timerElapsedMs + recordedTime,
             startedAt: null,
             isRunning: false,
-          };
+            };
         }
 
         return task;
-      })
+        })
     );
+
+    if (
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        void Notification.requestPermission();
+    }
   };
 
   const pauseTask = (id: number) => {
     const now = Date.now();
 
     setTasks((current) =>
-      current.map((task) => {
+        current.map((task) => {
         if (
-          task.id !== id ||
-          !task.isRunning ||
-          task.startedAt === null
+            task.id !== id ||
+            !task.isRunning ||
+            task.startedAt === null
         ) {
-          return task;
+            return task;
         }
 
+        const elapsed = Math.max(0, now - task.startedAt);
+
         return {
-          ...task,
-          totalTimeSpentMs:
-            task.totalTimeSpentMs +
-            Math.max(0, now - task.startedAt),
-          startedAt: null,
-          isRunning: false,
+            ...task,
+            totalTimeSpentMs: task.totalTimeSpentMs + elapsed,
+            timerElapsedMs: Math.min(
+            task.timerDurationMs,
+            task.timerElapsedMs + elapsed
+            ),
+            startedAt: null,
+            isRunning: false,
         };
-      })
+        })
     );
   };
 
@@ -338,21 +486,26 @@ export function useTasks() {
     const now = Date.now();
 
     setTasks((current) =>
-      current.map((task) => {
+        current.map((task) => {
         if (task.id !== id) return task;
 
+        const elapsed =
+            task.isRunning && task.startedAt !== null
+            ? Math.max(0, now - task.startedAt)
+            : 0;
+
         return {
-          ...task,
-          completed: true,
-          totalTimeSpentMs:
-            task.totalTimeSpentMs +
-            (task.isRunning && task.startedAt !== null
-              ? Math.max(0, now - task.startedAt)
-              : 0),
-          startedAt: null,
-          isRunning: false,
+            ...task,
+            completed: true,
+            totalTimeSpentMs: task.totalTimeSpentMs + elapsed,
+            timerElapsedMs: Math.min(
+            task.timerDurationMs,
+            task.timerElapsedMs + elapsed
+            ),
+            startedAt: null,
+            isRunning: false,
         };
-      })
+        })
     );
   };
 

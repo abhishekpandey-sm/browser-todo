@@ -205,8 +205,8 @@ const lastVisit = Number(
     setShowTaskModal(true);
   };
 
-  const handleCreateTask = ( title: string, spaceId: number | null, repeatDaily: boolean): boolean => {
-    const success = createTask(title, spaceId, repeatDaily);
+  const handleCreateTask = ( title: string, spaceId: number | null, repeatDaily: boolean, timerDurationMs: number): boolean => {
+    const success = createTask(title, spaceId, repeatDaily, timerDurationMs);
 
     if (!success) {
       showToast("This task already exists in this Space.", "error");

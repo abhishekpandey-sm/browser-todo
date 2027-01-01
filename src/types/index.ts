@@ -10,6 +10,11 @@ export type Task = {
   repeatDaily: boolean;
   createdDate: string;
 
+  // Task timer
+  timerDurationMs: number;
+  timerElapsedMs: number;
+
+  // Focus tracking
   totalTimeSpentMs: number;
   startedAt: number | null;
   isRunning: boolean;

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { Space, Task } from "../../types";
 import SpacesList from "../spaces/SpacesList";
@@ -33,9 +34,14 @@ export default function TaskPanel({
   onAddTask,
   onAddSpace,
   onDeleteTask,
-  onDeleteSpace
+  onDeleteSpace,
 }: TaskPanelProps) {
   const [now, setNow] = useState(Date.now());
+
+  // Remember the task displayed in Active Focus, even when paused.
+  const [activeTaskId, setActiveTaskId] = useState<number | null>(
+    () => tasks.find((task) => task.isRunning)?.id ?? null
+  );
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -45,22 +51,41 @@ export default function TaskPanel({
     return () => window.clearInterval(timer);
   }, []);
 
-  const activeTask = tasks.find((task) => task.isRunning);
+  // Synchronize when a task starts elsewhere or after a task switch.
+  useEffect(() => {
+    const runningTask = tasks.find((task) => task.isRunning);
+
+    if (runningTask) {
+      setActiveTaskId(runningTask.id);
+    }
+  }, [tasks]);
+
+  const activeTask = tasks.find(
+    (task) => task.id === activeTaskId && !task.completed
+  );
+
+  const handleStart = (id: number) => {
+    setActiveTaskId(id);
+    onStartTask(id);
+  };
+
+  const handlePause = (id: number) => {
+    onPauseTask(id);
+  };
 
   return (
-      <div
-        className={`tasks-panel ${selectedSpace ? "space-themed-panel" : ""}`}
-        style={
-            selectedSpace
-            ? {
-                "--space-color": selectedSpace.color,
-                } as React.CSSProperties
-            : undefined
-        }
-      >
+    <div
+      className={`tasks-panel ${selectedSpace ? "space-themed-panel" : ""}`}
+      style={
+        selectedSpace
+          ? ({
+              "--space-color": selectedSpace.color,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       <div className="section-heading">
         <div>
-
           <h3>
             {selectedSpace ? selectedSpace.name : "Today's tasks"}
           </h3>
@@ -100,9 +125,10 @@ export default function TaskPanel({
 
       {activeTask && (
         <ActiveFocus
-            task={activeTask}
-            now={now}
-            onPause={onPauseTask}
+          task={activeTask}
+          now={now}
+          onPause={handlePause}
+          onStart={handleStart}
         />
       )}
 
@@ -112,10 +138,10 @@ export default function TaskPanel({
             key={task.id}
             task={task}
             onToggle={onToggleTask}
-            onStart={onStartTask}
+            onStart={handleStart}
             onPause={onPauseTask}
             onDelete={onDeleteTask}
-            />
+          />
         ))}
 
         {visibleTasks.length === 0 && (

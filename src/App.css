@@ -2492,6 +2492,425 @@ html[data-theme="light"] {
   color: var(--text-primary);
 }
 
+
+/* Task duration picker */
+
+.timer-picker {
+  margin-top: 24px;
+  padding: 18px;
+  background: var(--app-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.timer-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+}
+
+.timer-picker-heading .modal-label {
+  margin: 0 0 5px;
+}
+
+.timer-picker-description {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.timer-dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.timer-dial-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+.timer-dial-arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 30px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.timer-dial-arrow:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.timer-dial-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.timer-dial-value {
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  height: 65px;
+  background: var(--surface-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-size: 38px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-dial-label {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.timer-dial-separator {
+  margin-top: -20px;
+  color: var(--text-secondary);
+  font-size: 30px;
+}
+
+.timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.timer-preset {
+  padding: 7px 13px;
+  background: var(--surface-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.timer-preset:hover,
+.timer-preset.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.timer-selection-caption {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .timer-dial {
+    gap: 12px;
+  }
+
+  .timer-dial-value {
+    min-width: 65px;
+    font-size: 32px;
+  }
+}
+
+/* Create Task Modal — size and spacing improvements */
+
+.space-modal.add-task-modal {
+  width: min(460px, calc(100vw - 32px));
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 26px;
+}
+
+.add-task-modal .modal-heading {
+  margin-bottom: 24px;
+}
+
+.add-task-modal .space-input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.add-task-modal .timer-picker {
+  margin-top: 8px;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.add-task-modal .timer-dial {
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.add-task-modal .timer-dial-value {
+  min-width: 88px;
+  height: 76px;
+  font-size: 42px;
+}
+
+.add-task-modal .timer-dial-arrow {
+  width: 48px;
+  height: 34px;
+}
+
+.add-task-modal .timer-presets {
+  gap: 9px;
+}
+
+.add-task-modal .timer-preset {
+  padding: 9px 13px;
+  font-size: 12px;
+}
+
+.add-task-modal .daily-repeat-option {
+  margin-top: 18px;
+  padding: 15px;
+}
+
+.add-task-modal .modal-actions {
+  margin-top: 22px;
+}
+
+@media (max-width: 520px) {
+  .space-modal.add-task-modal {
+    width: calc(100vw - 24px);
+    max-width: none;
+    padding: 20px;
+  }
+
+  .add-task-modal .timer-picker {
+    padding: 15px;
+  }
+
+  .add-task-modal .timer-dial {
+    gap: 16px;
+  }
+
+  .add-task-modal .timer-dial-value {
+    min-width: 76px;
+    height: 68px;
+    font-size: 36px;
+  }
+}
+
+
+.active-focus-timers {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.active-focus-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.active-focus-timer-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.active-focus-countdown {
+  color: var(--running-accent);
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.active-focus-timers .active-focus-time {
+  font-size: 17px;
+}
+
+
+.active-focus {
+  gap: 16px;
+}
+
+.active-focus-info {
+  min-width: 0;
+}
+
+.active-focus-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.active-focus-info h4 {
+  margin: 0;
+}
+
+.active-focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.active-focus-countdown {
+  color: var(--running-accent);
+  font-size: 25px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+
+.task-item-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.task-item-duration {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-expired .task-item-duration {
+  color: var(--running-accent);
+}
+
+.task-expired .task-title {
+  opacity: 0.75;
+}
+
+.active-focus {
+  flex-wrap: wrap;
+}
+
+.active-focus-progress {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.active-focus-progress-track {
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  background: var(--border-color);
+  border-radius: 20px;
+}
+
+.active-focus-progress-fill {
+  height: 100%;
+  background: var(--running-accent);
+  border-radius: inherit;
+  transition: width 0.5s linear;
+}
+
+.active-focus-progress-label {
+  min-width: 85px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Active Focus timer urgency states */
+
+.active-focus.timer-normal {
+  --timer-status-color: var(--running-accent);
+}
+
+.active-focus.timer-warning {
+  --timer-status-color: #d69e36;
+}
+
+.active-focus.timer-urgent {
+  --timer-status-color: #dc5b5b;
+}
+
+/* Countdown color */
+.active-focus .active-focus-countdown {
+  color: var(--timer-status-color);
+  transition: color 0.4s ease;
+}
+
+/* Progress bar color */
+.active-focus .active-focus-progress-fill {
+  background: var(--timer-status-color);
+  transition:
+    width 0.5s linear,
+    background-color 0.4s ease;
+}
+
+@media (max-width: 600px) {
+  .active-focus-progress {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .task-item-duration {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  .active-focus-countdown {
+    font-size: 19px;
+  }
+
+  .active-focus-controls {
+    gap: 10px;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .active-focus-timers {
+    gap: 12px;
+  }
+
+  .active-focus-countdown {
+    font-size: 17px;
+  }
+
+  .active-focus-timers .active-focus-time {
+    font-size: 14px;
+  }
+}
+
+
 @media (max-width: 520px) {
   .space-stats {
     padding: 24px;

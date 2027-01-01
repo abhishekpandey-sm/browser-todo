@@ -1,5 +1,5 @@
 
-import { Check, Play, Pause, Trash2 } from "lucide-react";
+import { Check, Play, Trash2, Clock } from "lucide-react";
 import type { Task } from "../../types";
 
 type TaskItemProps = {
@@ -10,18 +10,40 @@ type TaskItemProps = {
   onDelete: (id: number) => void;
 };
 
+function formatTime(milliseconds: number): string {
+  const seconds = Math.floor(Math.max(0, milliseconds) / 1000);
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+
+  return [hours, minutes, remainingSeconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+}
+
 export default function TaskItem({
   task,
   onToggle,
   onStart,
-  onPause,
   onDelete,
 }: TaskItemProps) {
+  const isExpired =
+    task.timerElapsedMs >= task.timerDurationMs &&
+    !task.isRunning;
+
+  const remainingTime = Math.max(
+    0,
+    task.timerDurationMs - task.timerElapsedMs
+  );
+
   return (
     <div
       className={`task-item ${
         task.completed ? "completed" : ""
-      } ${task.isRunning ? "task-running" : ""}`}
+      } ${task.isRunning ? "task-running" : ""} ${
+        isExpired ? "task-expired" : ""
+      }`}
     >
       <button
         className={`task-checkbox ${
@@ -36,29 +58,29 @@ export default function TaskItem({
         {task.completed && <Check size={14} />}
       </button>
 
-      <span className="task-title">{task.title}</span>
+      <div className="task-item-main">
+        <span className="task-title">{task.title}</span>
+
+        {!task.completed && (
+          <span className="task-item-duration">
+            <Clock size={12} />
+            {isExpired
+              ? "Time completed · Restart available"
+              : formatTime(remainingTime)}
+          </span>
+        )}
+      </div>
 
       <div className="task-controls">
-        {!task.completed && (
-          task.isRunning ? (
-            <button
-              className="task-control-button"
-              onClick={() => onPause(task.id)}
-              title="Pause task"
-              aria-label="Pause task"
-            >
-              <Pause size={15} />
-            </button>
-          ) : (
-            <button
-              className="task-control-button"
-              onClick={() => onStart(task.id)}
-              title="Start or resume task"
-              aria-label="Start or resume task"
-            >
-              <Play size={15} />
-            </button>
-          )
+        {!task.completed && !task.isRunning && (
+          <button
+            className="task-control-button"
+            onClick={() => onStart(task.id)}
+            title={isExpired ? "Restart timer" : "Start task"}
+            aria-label={isExpired ? "Restart timer" : "Start task"}
+          >
+            <Play size={15} />
+          </button>
         )}
 
         <button
@@ -73,4 +95,3 @@ export default function TaskItem({
     </div>
   );
 }
-
