@@ -47,6 +47,7 @@ const lastVisit = Number(
     shouldShowWelcome ? "greeting" : "dashboard"
   );
   const [countdown, setCountdown] = useState(getCountdownData);
+  const [now, setNow] = useState(Date.now());
 
   const [selectedSpaceId, setSelectedSpaceId] =
     useState<number | null>(null);
@@ -186,6 +187,7 @@ const lastVisit = Number(
   useEffect(() => {
     const interval = window.setInterval(() => {
       setCountdown(getCountdownData());
+      setNow(Date.now());
     }, 1000);
 
     return () => window.clearInterval(interval);
@@ -287,6 +289,8 @@ const lastVisit = Number(
                 ? `${selectedSpace.name.toUpperCase()} PROGRESS`
                 : "TODAY'S PROGRESS"
             }
+            tasks={tasks}
+            now={now}
           />
 
           <section className="workspace">

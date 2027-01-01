@@ -84,3 +84,54 @@ export function getOverallFocusTimeMs(
     0
   );
 }
+
+
+export function getDailyFocusStats(
+  tasks: Task[],
+  now: number = Date.now()
+) {
+  const today = new Date(now);
+  const todayString = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const todaysTasks = tasks.filter(
+    (task) => task.createdDate === todayString
+  );
+
+  const expectedFocusMs = todaysTasks.reduce(
+    (total, task) => total + task.timerDurationMs,
+    0
+  );
+
+  const actualFocusMs = todaysTasks.reduce(
+    (total, task) => total + getTaskFocusTimeMs(task, now),
+    0
+  );
+
+  const remainingFocusMs = Math.max(
+    0,
+    expectedFocusMs - actualFocusMs
+  );
+
+  const extraFocusMs = Math.max(
+    0,
+    actualFocusMs - expectedFocusMs
+  );
+
+  const progressPercentage =
+    expectedFocusMs > 0
+      ? (actualFocusMs / expectedFocusMs) * 100
+      : 0;
+
+  return {
+    totalTasks: todaysTasks.length,
+    expectedFocusMs,
+    actualFocusMs,
+    remainingFocusMs,
+    extraFocusMs,
+    progressPercentage,
+  };
+}
