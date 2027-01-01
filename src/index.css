@@ -98,15 +98,44 @@
   box-sizing: border-box;
 }
 
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --app-bg: #090b10;
+  --card-bg: #101720;
+  --surface-bg: #151b25;
+  --text-primary: #f3f1ed;
+  --text-secondary: #9299a8;
+  --border-color: #292f3b;
+  --hover-bg: #202936;
+}
+
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --app-bg: #cfd5dc;
+  --card-bg: #dce1e7;
+  --surface-bg: #d2d9e0;
+
+  --text-primary: #303945;
+  --text-secondary: #687382;
+
+  --border-color: #c1c9d2;
+  --hover-bg: #c7cfd8;
+}
+
+
 html,
 body,
 #root {
   width: 100%;
   min-height: 100%;
-  background: var(--app-bg);
 }
 
 body {
   margin: 0;
+  background: var(--app-bg);
   color: var(--text-primary);
 }

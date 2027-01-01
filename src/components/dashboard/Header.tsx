@@ -1,6 +1,5 @@
-
 import { useEffect, useRef, useState } from "react";
-import { Settings, UserRound, Sun, Moon } from "lucide-react";
+import { Settings, UserRound, Sun, Moon, X } from "lucide-react";
 import { useTheme } from "../../theme/ThemeProvider";
 
 export default function Header() {
@@ -35,18 +34,15 @@ export default function Header() {
     };
   }, [settingsOpen]);
 
-  const handleThemeChange = () => {
-    toggleTheme();
-  };
-
   return (
     <header className="topbar">
       <div className="brand">browser-todo</div>
 
       <div className="topbar-actions">
-        <div className="settings-menu" ref={settingsRef}>
+        <div className="settings-wrapper" ref={settingsRef}>
           <button
-            className="icon-button"
+            type="button"
+            className={`icon-button ${settingsOpen ? "active" : ""}`}
             aria-label="Settings"
             aria-expanded={settingsOpen}
             aria-haspopup="true"
@@ -57,40 +53,52 @@ export default function Header() {
 
           {settingsOpen && (
             <div className="settings-panel">
-
-              <div className="settings-panel-section">
-                <span className="settings-section-label">
-                  APPEARANCE
-                </span>
+              <div className="settings-panel-header">
+                <div>
+                  <span className="eyebrow">PREFERENCES</span>
+                  <h3>Settings</h3>
+                </div>
 
                 <button
-                  className="appearance-setting"
-                  onClick={handleThemeChange}
-                  aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                  type="button"
+                  className="settings-close"
+                  aria-label="Close settings"
+                  onClick={() => setSettingsOpen(false)}
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div className="settings-option">
+                <div className="settings-option-info">
+                  <span className="settings-option-title">
+                    Appearance
+                  </span>
+                  <span className="settings-option-description">
+                    Choose your preferred theme
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="theme-toggle"
+                  onClick={toggleTheme}
+                  aria-label={`Switch to ${
+                    theme === "dark" ? "light" : "dark"
+                  } mode`}
                   aria-pressed={theme === "dark"}
                 >
-                  <div className="appearance-setting-info">
-                    <div className="appearance-setting-icon">
-                      {theme === "dark" ? (
-                        <Moon size={19} />
-                      ) : (
-                        <Sun size={19} />
-                      )}
-                    </div>
-
-                    <div className="appearance-setting-text">
-                      <strong>Theme</strong>
-                      <span>
-                        {theme === "dark" ? "Dark mode" : "Light mode"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`settings-switch ${theme === "dark" ? "active" : ""}`}
-                  >
-                    <span className="settings-switch-thumb" />
-                  </span>
+                  {theme === "dark" ? (
+                    <>
+                      <Sun size={16} />
+                      <span>Light</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon size={16} />
+                      <span>Dark</span>
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -101,7 +109,11 @@ export default function Header() {
           )}
         </div>
 
-        <button className="profile-button" aria-label="Profile">
+        <button
+          type="button"
+          className="profile-button"
+          aria-label="Profile"
+        >
           <UserRound size={19} />
         </button>
       </div>
