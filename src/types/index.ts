@@ -7,6 +7,9 @@ export type Task = {
   completed: boolean;
   spaceId?: number | null;
 
+  repeatDaily: boolean;
+  createdDate: string;
+
   totalTimeSpentMs: number;
   startedAt: number | null;
   isRunning: boolean;

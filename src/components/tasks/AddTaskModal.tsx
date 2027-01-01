@@ -7,9 +7,10 @@ type AddTaskModalProps = {
   selectedSpaceId: number | null;
   onClose: () => void;
   onCreate: (
-    title: string,
-    spaceId: number | null
-  ) => boolean;
+  title: string,
+  spaceId: number | null,
+  repeatDaily: boolean
+) => boolean;
 };
 
 export default function AddTaskModal({
@@ -18,6 +19,7 @@ export default function AddTaskModal({
   onClose,
   onCreate,
 }: AddTaskModalProps) {
+  const [repeatDaily, setRepeatDaily] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [taskSpaceId, setTaskSpaceId] =
     useState<number | null>(selectedSpaceId);
@@ -25,7 +27,7 @@ export default function AddTaskModal({
   const handleCreate = () => {
     if (!taskName.trim()) return;
 
-    const success = onCreate(taskName, taskSpaceId);
+    const success = onCreate(taskName, taskSpaceId, repeatDaily);
 
     if (success) {
       onClose();
@@ -80,6 +82,19 @@ export default function AddTaskModal({
             </option>
           ))}
         </select>
+
+        <label className="daily-repeat-option">
+        <input
+            type="checkbox"
+            checked={repeatDaily}
+            onChange={(event) => setRepeatDaily(event.target.checked)}
+        />
+
+        <span>
+            <strong>Repeat every day</strong>
+            <small>Keep this task and reset it at midnight.</small>
+        </span>
+        </label>
 
         <div className="modal-actions">
           <button className="modal-cancel" onClick={onClose}>
